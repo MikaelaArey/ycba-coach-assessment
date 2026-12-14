@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YCBA Observer · Rate Your Coach (Parents & Players)</title>
+<style>
+  :root{
+    --navy:#16293F; --navy2:#22425F; --sage:#4E8A7B; --sage-d:#3B6B5F;
+    --ivory:#F7F4EE; --panel:#FFFFFF; --ink:#1C2630; --ink2:#3A4652; --muted:#6A7482;
+    --line:#E4DED3; --line2:#EFEBE3; --wash:#F0ECE3; --washB:#EAF1EF;
+    --low:#3E7A5E; --lowbg:#E8F1EC; --mod:#9B6B1E; --modbg:#F6EEDF; --high:#8C3A28; --highbg:#F4E6E1;
+    --flag:#A8321F; --flagbg:#F6E3DE;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --nav-h:66px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:700;color:var(--navy);line-height:1.2;}
+  a{color:var(--sage-d);text-decoration:none;cursor:pointer}
+  .container{max-width:1120px;margin:0 auto;padding:0 32px;}
+  @media(max-width:640px){.container{padding:0 20px}}
+
+  nav{position:sticky;top:0;z-index:100;height:var(--nav-h);background:rgba(247,244,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .nav-in{max-width:1180px;margin:0 auto;height:100%;padding:0 28px;display:flex;align-items:center;gap:26px;}
+  .brand{display:flex;align-items:center;gap:11px;cursor:pointer;}
+  .brand .mk{width:34px;height:34px;flex:none;}
+  .brand .wm b{font-family:var(--serif);font-size:18px;color:var(--navy);display:block;line-height:1;}
+  .brand .wm span{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+  .nav-links{display:flex;gap:4px;margin-left:auto;align-items:center;}
+  .nav-links a{font-size:14px;color:var(--ink2);padding:8px 13px;border-radius:6px;cursor:pointer;font-weight:500;}
+  .nav-links a:hover{background:var(--wash);color:var(--navy)}
+  .nav-cta{background:var(--navy);color:#fff!important;padding:9px 18px!important;border-radius:7px;font-weight:600!important;}
+  .nav-cta:hover{background:var(--navy2)!important}
+  .burger{display:none;margin-left:auto;background:none;border:none;cursor:pointer;padding:8px;}
+  .burger span{display:block;width:22px;height:2px;background:var(--navy);margin:4px 0;}
+  @media(max-width:860px){
+    .nav-links{position:fixed;top:var(--nav-h);left:0;right:0;flex-direction:column;align-items:stretch;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 20px 16px;gap:2px;margin:0;display:none;box-shadow:0 10px 24px rgba(20,40,60,.1);}
+    .nav-links.open{display:flex}.nav-links a{padding:12px 10px}.burger{display:block}
+  }
+
+  .page{display:none;animation:fade .4s ease}.page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  section{padding:66px 0}@media(max-width:640px){section{padding:44px 0}}
+  .eyebrow{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--sage-d);font-weight:700;margin-bottom:14px;}
+
+  .hero{background:linear-gradient(160deg,#16293F 0%,#1D3A54 55%,#2B5248 130%);color:#fff;}
+  .hero section{padding:80px 0 76px}
+  .hero h1{color:#fff;font-size:44px;letter-spacing:-.5px;max-width:17ch}
+  .hero .lede{font-size:19px;color:#D6E2E0;max-width:54ch;margin:22px 0 10px;line-height:1.55}
+  .hero .eyebrow{color:#8FC9B9}
+
+  .btn{display:inline-block;font-family:var(--sans);font-size:15.5px;font-weight:600;padding:14px 26px;border-radius:9px;cursor:pointer;border:none;transition:all .18s;}
+  .btn-primary{background:var(--sage);color:#fff;box-shadow:0 6px 18px rgba(78,138,123,.35)}
+  .btn-primary:hover{background:#579a8a;transform:translateY(-1px)}
+  .btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);margin-left:12px}
+  .btn-ghost:hover{background:rgba(255,255,255,.16)}
+  .btn-dark{background:var(--navy);color:#fff}.btn-dark:hover{background:var(--navy2)}
+  .btn-outline{background:none;border:1px solid var(--line);color:var(--navy)}.btn-outline:hover{background:var(--wash)}
+
+  .section-head{max-width:760px;margin-bottom:36px}
+  .section-head h2{font-size:32px;margin:0 0 12px}.section-head p{font-size:17px;color:var(--ink2);margin:0}
+  .alt{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+  .roles{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:680px){.roles{grid-template-columns:1fr}}
+  .role{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 28px;box-shadow:0 1px 3px rgba(20,40,60,.05);display:flex;flex-direction:column}
+  .role .ic{width:52px;height:52px;border-radius:13px;background:var(--washB);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+  .role h3{font-size:22px;margin:0 0 8px}.role p{font-size:14.5px;color:var(--ink2);margin:0 0 18px;flex:1}
+  .role .meta{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:820px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 22px}
+  .card .ic{width:40px;height:40px;border-radius:10px;background:var(--washB);display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:20px}
+  .card h3{font-size:18px;margin:0 0 7px}.card p{font-size:14px;color:var(--ink2);margin:0}
+
+  .notice{background:var(--modbg);border-left:4px solid var(--mod);color:#5e3f12;padding:14px 18px;border-radius:0 8px 8px 0;font-size:14px}
+  .notice.cool{background:var(--washB);border-color:var(--sage);color:var(--ink2)}
+  .notice.flag{background:var(--flagbg);border-color:var(--flag);color:#5e2016}
+
+  /* wizard */
+  .wiz-top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:var(--nav-h);z-index:50}
+  .wiz-top .container{padding-top:16px;padding-bottom:14px}
+  .wiz-meta{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .wiz-meta b{color:var(--navy);font-family:var(--serif);font-size:15px}
+  .track{height:6px;background:var(--line2);border-radius:999px;overflow:hidden}.track>i{display:block;height:100%;background:var(--sage);width:0;transition:width .4s ease}
+  .dots{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .dots .d{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+  .dots .d.cur{border-color:var(--sage);color:var(--sage-d);background:var(--washB);font-weight:600}.dots .d.done{color:var(--navy)}
+  .dots .d i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots .d.cur i{background:var(--sage)}.dots .d.done i{background:var(--navy)}
+  @media(max-width:640px){.dots .d .lb{display:none}.dots .d{padding:6px}}
+
+  .step{display:none}.step.active{display:block;animation:fade .35s ease}
+  .wiz-wrap{padding:42px 0 60px}
+  .scale-head{border-left:4px solid var(--sage);padding-left:16px;margin-bottom:6px}
+  .scale-head .lab{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--sage-d);font-weight:700}
+  .scale-head h2{font-size:26px;margin:4px 0 0}
+  .scale-desc{font-size:15.5px;color:var(--ink2);max-width:78ch;margin:12px 0 24px}
+
+  .matrix{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .anchrow{display:grid;grid-template-columns:1fr repeat(5,76px);background:var(--wash);border-bottom:1px solid var(--line)}
+  @media(max-width:760px){.anchrow{grid-template-columns:1fr repeat(5,46px)}}@media(max-width:480px){.anchrow{grid-template-columns:1fr repeat(5,38px)}}
+  .anchrow .sp{padding:12px 18px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);align-self:center}
+  .anchrow .a{padding:10px 2px;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.2;align-self:end;border-left:1px solid var(--line2)}
+  @media(max-width:480px){.anchrow .a{font-size:9px}}
+  .item{display:grid;grid-template-columns:1fr repeat(5,76px);align-items:center;border-top:1px solid var(--line2)}
+  @media(max-width:760px){.item{grid-template-columns:1fr repeat(5,46px)}}@media(max-width:480px){.item{grid-template-columns:1fr repeat(5,38px)}}
+  .item:hover{background:#FBFAF7}
+  .item .q{padding:15px 18px;font-size:14.5px;color:var(--ink2)}
+  .item .q .n{color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums;font-size:13px}
+  .item .q .crit{display:inline-block;margin-left:6px;font-size:10px;color:var(--flag);border:1px solid var(--flag);border-radius:4px;padding:0 5px;vertical-align:middle;letter-spacing:.5px}
+  .item .c{display:flex;justify-content:center;align-items:center;height:100%;border-left:1px solid var(--line2)}
+  .item .c input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:2px solid #C4CCCE;border-radius:50%;cursor:pointer;position:relative;margin:0;transition:border-color .15s}
+  .item .c input:hover{border-color:var(--sage)}.item .c input:checked{border-color:var(--sage)}
+  .item .c input:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--sage)}
+  .item.answered .q{color:var(--ink)}
+
+  .wiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:12px}
+  .wiz-warn{color:var(--high);font-size:13.5px;min-height:18px;text-align:center;margin-top:12px}
+
+  .fieldcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;max-width:460px}
+  .fieldcard h4{margin:0 0 6px;font-size:16px}
+  .fieldcard label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;margin-top:12px}
+  .fieldcard input{width:100%;font-family:var(--sans);font-size:14.5px;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--ivory)}
+  .fieldcard input:focus{outline:none;border-color:var(--sage)}
+  .instr-list{margin:16px 0 0;padding:0;list-style:none}
+  .instr-list li{position:relative;padding:8px 0 8px 26px;font-size:15px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+  .instr-list li::before{content:"";position:absolute;left:2px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--sage)}
+
+  /* report */
+  .rep-hero{background:var(--navy);color:#fff;border-radius:16px 16px 0 0}
+  .rep-hero div.inner{padding:34px 28px}
+  .rep-hero h2{color:#fff;font-size:26px;margin:0 0 6px}.rep-hero .sub{color:#B9C8D4;font-size:14px}
+  .summary{display:grid;grid-template-columns:150px 1fr;border:1px solid var(--line);border-radius:0 0 14px 14px;overflow:hidden;background:var(--panel);box-shadow:0 12px 30px rgba(20,40,60,.1)}
+  @media(max-width:560px){.summary{grid-template-columns:1fr}}
+  .summary .sig{padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-right:1px solid var(--line)}
+  .summary .sig .dotL{width:44px;height:44px;border-radius:50%}
+  .summary .sig .sg{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700}
+  .summary .txt{padding:20px 24px}.summary .txt b{font-family:var(--serif);font-size:18px;color:var(--navy)}.summary .txt p{margin:6px 0 0;font-size:14.5px;color:var(--ink2)}
+  table.rep{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:22px}
+  table.rep th{text-align:left;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);background:var(--wash);padding:12px 16px;font-weight:700}
+  table.rep td{padding:12px 16px;border-top:1px solid var(--line2);vertical-align:middle}
+  .meter{height:10px;background:var(--line2);border-radius:999px;overflow:hidden;min-width:90px}.meter>i{display:block;height:100%;border-radius:999px}
+  .scoreN{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+  .pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .interp h3{font-size:18px;margin:24px 0 8px}.interp p{font-size:15px;color:var(--ink2);margin:0 0 10px}
+  .scale-head .rel{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:5px}
+  .profcard{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:12px;padding:20px 22px;margin:16px 0}
+  .profcard.sev{border-left-color:var(--high)}
+  .profcard h4{font-size:19px;margin:0 0 3px}
+  .profcard .cl{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--sage-d);font-weight:700;margin-bottom:12px}
+  .profcard .sevtag{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#fff;background:var(--high);padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .profcard p{font-size:14.5px;color:var(--ink2);margin:0 0 10px}
+  .profcard .tiphead{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--navy);font-weight:700;margin:14px 0 2px}
+  .profcard .tips{margin:2px 0 0;padding:0;list-style:none}
+  .profcard .tips li{position:relative;padding:6px 0 6px 22px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line2)}
+  .profcard .tips li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--sage)}
+  .helpbox{background:var(--flagbg);border:1px solid var(--flag);border-radius:12px;padding:18px 20px;margin:18px 0;color:#5e2016;font-size:14.5px}
+  .helpbox h4{color:#5e2016;margin:0 0 8px;font-size:16px}
+  .helpbox b{color:#4a1a12}
+
+  footer{background:var(--navy);color:#C3D0DA;padding:44px 0 30px;margin-top:10px}
+  footer .fg{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:28px}@media(max-width:720px){footer .fg{grid-template-columns:1fr}}
+  footer h4{color:#fff;font-size:15px;margin:0 0 12px}footer a{color:#C3D0DA;display:block;padding:4px 0;font-size:14px}footer a:hover{color:#fff}
+  footer .fine{border-top:1px solid rgba(255,255,255,.14);margin-top:28px;padding-top:18px;font-size:12.5px;color:#9FB0BC;line-height:1.6}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand" onclick="go('home')">
+      <svg class="mk" viewBox="0 0 40 40" fill="none"><path d="M20 2 L35 8 V20 C35 29 28 35 20 38 C12 35 5 29 5 20 V8 Z" fill="#16293F"/><path d="M20 6 L31 10.5 V20 C31 26.5 26 31 20 33.5 C14 31 9 26.5 9 20 V10.5 Z" fill="#4E8A7B" opacity="0.25"/><path d="M14 20 l4 4 l8 -9" stroke="#4E8A7B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="wm"><b>YCBA Observer</b><span>Rate Your Coach</span></div>
+    </div>
+    <button class="burger" onclick="document.getElementById('navlinks').classList.toggle('open')"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="navlinks">
+      <a data-nav="home" onclick="go('home')">Home</a>
+      <a data-nav="how" onclick="go('how')">How it works</a>
+      <a data-nav="learn" onclick="go('learn')">Understanding behavior</a>
+      <a data-nav="safe" onclick="go('safe')">Safeguarding</a>
+      <a class="nav-cta" onclick="go('choose')">Start a review</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero"><div class="container"><section>
+    <div class="eyebrow">AreyTech · Athlete Safeguarding Research</div>
+    <h1>The people who see the coach most should have a voice.</h1>
+    <p class="lede">The YCBA Observer assessments let <strong>parents</strong> and <strong>players</strong> report what they actually see and experience — because the clearest signal about a coach's behavior rarely comes from the coach.</p>
+    <div style="margin-top:26px"><button class="btn btn-primary" onclick="go('choose')">Start a review</button><button class="btn btn-ghost" onclick="go('how')">How it works</button></div>
+  </section></div></div>
+
+  <section><div class="container">
+    <div class="section-head"><div class="eyebrow">Why observer reports</div><h2>Behavior you can see, not a personality test</h2>
+      <p>A coach who behaves harmfully is the least likely person to report it. Parents and players witness the real patterns — so these tools ask only about concrete, observable behavior and how often it happens.</p></div>
+    <div class="cards">
+      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4E8A7B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Grounded in observation</h3><p>Every question is a specific behavior you can rate by how often you've seen it this season — no diagnosing, no guessing.</p></div>
+      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4E8A7B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M2 14l10 5 10-5"/></svg></div><h3>Two points of view</h3><p>Parents see the sideline and home; players live the relationship. Each instrument asks about what that person can actually know.</p></div>
+      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4E8A7B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4 3 6.5 7 8 4-1.5 7-4 7-8V6l-7-3Z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Safeguarding-aware</h3><p>A dedicated boundaries section surfaces grooming and boundary red flags, handled carefully and never as proof on their own.</p></div>
+    </div>
+  </div></section>
+
+  <section class="alt"><div class="container">
+    <div class="section-head"><div class="eyebrow">Choose your view</div><h2>Who's completing this review?</h2></div>
+    <div class="roles">
+      <div class="role">
+        <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4E8A7B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M15.5 20c0-2 1-3.5 3-3.5s2.5 1.5 2.5 3.5"/></svg></div><h3>I'm a parent / guardian</h3>
+        <p>Rate what you've observed from the sideline and at home — the coach's conduct, fairness, temper, communication, boundaries, and how your child seems.</p>
+        <div class="meta">~27 questions · about 8 minutes</div>
+        <button class="btn btn-dark" onclick="start('parent')">Begin parent review</button>
+      </div>
+      <div class="role">
+        <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4E8A7B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></div><h3>I'm a player (age 13–17)</h3>
+        <p>Answer honestly about how your coach treats you and your teammates. There are no right answers, and no one on the team sees your responses.</p>
+        <div class="meta">~25 questions · about 7 minutes</div>
+        <button class="btn btn-dark" onclick="start('player')">Begin player review</button>
+      </div>
+    </div>
+    <div class="notice" style="margin-top:26px"><b>Research prototype — not a validated instrument.</b> Questions are adapted from published work on coaching behavior and athlete safeguarding (CBS-S, EDMCQ-C, Controlling Coach Behaviours Scale, Stirling &amp; Kerr emotional-abuse research, U.S. Center for SafeSport grooming guidance) but are not psychometrically validated in this form. Results route concern to a trained adult; they are not a verdict about any coach.</div>
+  </div></section>
+</div>
+
+<!-- HOW -->
+<div class="page" id="page-how">
+  <div class="hero" style="padding:0"><div class="container"><section style="padding:60px 0 52px">
+    <div class="eyebrow">How it works</div><h1 style="font-size:36px">From observation to action</h1>
+    <p class="lede">The same five behavioral areas, seen from two vantage points, scored by how often each behavior happens.</p>
+  </section></div></div>
+  <section><div class="container">
+    <div class="section-head"><div class="eyebrow">Five areas</div><h2>What both reviews cover</h2></div>
+    <div class="cards">
+      <div class="card"><h3>Respect &amp; Emotional Climate</h3><p>Belittling, humiliating, scapegoating, or ignoring players — the emotional tone the coach sets.</p></div>
+      <div class="card"><h3>Fairness &amp; Favoritism</h3><p>Favorites, differential treatment by talent, and turning players against each other.</p></div>
+      <div class="card"><h3>Anger &amp; Intimidation</h3><p>Yelling, threats, aggression, and whether players seem afraid of the coach's reactions.</p></div>
+      <div class="card"><h3>Volatility &amp; Control</h3><p>Unpredictable moods, approval only for performance, and controlling behavior beyond the sport.</p></div>
+      <div class="card" style="background:var(--flagbg);border-color:var(--flag)"><h3 style="color:#5e2016">Boundaries &amp; Safeguarding</h3><p style="color:#5e2016">Private contact, secrecy, isolation, gifts, and physical-boundary concerns. Scored separately, with extra weight.</p></div>
+      <div class="card" style="background:var(--washB);border-color:var(--sage)"><h3>Strengths (context)</h3><p>A few positive-behavior questions, so a good coach shows up clearly and the review stays fair.</p></div>
+    </div>
+  </div></section>
+  <section class="alt"><div class="container">
+    <div class="section-head"><div class="eyebrow">Scoring</div><h2>How results are read</h2></div>
+    <div class="interp" style="max-width:780px">
+      <p><b>Frequency, averaged by area.</b> Each behavior is rated from "Never" to "Almost always." Areas are averaged and banded Low, Moderate, or Elevated.</p>
+      <p><b>Red flags aren't averaged away.</b> Certain safeguarding items are "critical": if even one is seen more than rarely, the report raises a safeguarding flag on its own, separate from any average — because serious boundary concerns shouldn't be diluted by otherwise-normal scores.</p>
+      <p><b>It points to people, not punishment.</b> An elevated result or a flag is a prompt to talk to a club safeguarding lead or the U.S. Center for SafeSport — never a conclusion about the coach by itself.</p>
+    </div>
+  </div></section>
+</div>
+
+<!-- SAFEGUARDING -->
+<div class="page" id="page-safe">
+  <div class="hero" style="padding:0"><div class="container"><section style="padding:60px 0 50px">
+    <div class="eyebrow">Safeguarding &amp; support</div><h1 style="font-size:36px">If something doesn't feel right</h1>
+    <p class="lede">Trust that instinct, and talk to someone. You don't need proof to raise a concern.</p>
+  </section></div></div>
+  <section><div class="container" style="max-width:820px">
+    <div class="notice flag"><b>In immediate danger?</b> If a child is in immediate danger, contact local emergency services (911 in the U.S.) first.</div>
+    <div class="interp" style="margin-top:22px">
+      <h3>Where to report</h3>
+      <p><b>U.S. Center for SafeSport Helpline — 833-587-7233</b> (833-5US-SAFE), or report online at uscenterforsafesport.org. SafeSport handles concerns of abuse and misconduct in Olympic &amp; Paralympic sport.</p>
+      <p><b>Childhelp National Child Abuse Hotline — 1-800-422-4453</b>, available 24/7.</p>
+      <p>Your club or league should also have a designated safeguarding or SafeSport contact. Boundary concerns can be raised there as well.</p>
+      <h3>A note on warning signs</h3>
+      <p>SafeSport is clear that there is no single fool-proof warning sign. The behaviors in this review are <i>patterns to pay attention to</i>, not proof that anything wrong has happened. Many are things a perfectly good coach might occasionally do. What matters is frequency, combination, and your own sense that something is off.</p>
+    </div>
+  </div></section>
+</div>
+
+<!-- LEARN (understanding behavior patterns) -->
+<div class="page" id="page-learn">
+  <div class="hero" style="padding:0"><div class="container"><section style="padding:60px 0 50px">
+    <div class="eyebrow">Understanding behavior</div><h1 style="font-size:36px">What the patterns can mean</h1>
+    <p class="lede">Harmful coaching often follows recognizable patterns. Knowing what they look like helps you respond — calmly, and with your child's safety first.</p>
+  </section></div></div>
+  <section><div class="container" style="max-width:860px">
+    <div class="notice" style="margin-bottom:8px"><b>This is education, not diagnosis.</b> You can describe what a coach <i>does</i>, but only a qualified professional can diagnose a personality disorder — and most people with these traits are never abusive. The goal here is to recognize a pattern and respond well, not to label a coach.</div>
+    <div id="learnCards" style="margin-top:22px"></div>
+    <div class="interp"><h3>If a pattern is extreme</h3>
+      <p>Frequent, severe, or escalating behavior — especially anything that frightens a child or crosses a physical boundary — is a reason to act without waiting for certainty.</p>
+      <p><b>U.S. Center for SafeSport Helpline — 833-587-7233</b> · <b>Childhelp — 1-800-422-4453</b> (24/7) · your club's safeguarding contact · <b>911</b> for a child in immediate danger.</p></div>
+  </div></section>
+</div>
+
+<!-- CHOOSE (redirect card page for nav) -->
+<div class="page" id="page-choose">
+  <section><div class="container">
+    <div class="section-head"><div class="eyebrow">Start a review</div><h2>Who's completing this?</h2><p>Pick the view that matches you. Each takes under 10 minutes and scores instantly in your browser — nothing is sent or stored.</p></div>
+    <div class="roles">
+      <div class="role"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4E8A7B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M15.5 20c0-2 1-3.5 3-3.5s2.5 1.5 2.5 3.5"/></svg></div><h3>Parent / guardian</h3><p>Rate what you've observed from the sideline and at home.</p><div class="meta">~27 questions · ~8 min</div><button class="btn btn-dark" onclick="start('parent')">Begin parent review</button></div>
+      <div class="role"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4E8A7B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></div><h3>Player (13–17)</h3><p>Answer honestly about how your coach treats you and your teammates.</p><div class="meta">~25 questions · ~7 min</div><button class="btn btn-dark" onclick="start('player')">Begin player review</button></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ASSESSMENT -->
+<div class="page" id="page-assess">
+  <div class="wiz-top"><div class="container">
+    <div class="wiz-meta"><b id="stepTitle">Before you begin</b><span id="stepCount">Introduction</span></div>
+    <div class="track"><i id="trackFill"></i></div>
+    <div class="dots" id="dots"></div>
+  </div></div>
+  <div class="wiz-wrap"><div class="container">
+    <form id="form">
+      <div class="step active" data-step="0" id="introStep"></div>
+      <div id="domainSteps"></div>
+    </form>
+    <div class="step" data-step="report" id="reportStep"></div>
+  </div></div>
+</div>
+
+<footer><div class="container">
+  <div class="fg">
+    <div><div class="brand" style="margin-bottom:12px"><svg class="mk" viewBox="0 0 40 40" fill="none"><path d="M20 2 L35 8 V20 C35 29 28 35 20 38 C12 35 5 29 5 20 V8 Z" fill="#4E8A7B"/><path d="M14 20 l4 4 l8 -9" stroke="#16293F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wm"><b style="color:#fff;font-family:var(--serif);font-size:18px">YCBA Observer</b></div></div>
+      <p style="font-size:14px;max-width:36ch">Parent &amp; player observer assessments — part of the YCBA athlete-safeguarding research initiative.</p></div>
+    <div><h4>Explore</h4><a onclick="go('home')">Home</a><a onclick="go('how')">How it works</a><a onclick="go('safe')">Safeguarding</a><a onclick="go('choose')">Start a review</a></div>
+    <div><h4>Get help</h4><a onclick="go('safe')">SafeSport Helpline</a><a onclick="go('safe')">Report a concern</a></div>
+  </div>
+  <div class="fine">© AreyTech · Athlete Safeguarding Research. Research prototype — not a validated instrument and not for any hiring, licensure, disciplinary, or legal decision. Results route concern to a trained adult; they are not a verdict about any coach. Runs entirely in your browser; nothing is transmitted or stored.</div>
+</div></footer>
+
+<script>
+const ANCHORS=["Never","Rarely","Sometimes","Often","Almost always"];
+
+/* Shared 5 behavioral domains + a strengths (reverse) block, with parent/player wording.
+   crit:true marks safeguarding items that flag on their own when seen more than rarely (value>=3). */
+const DOMAINS=[
+ {id:"A",name:"Respect & Emotional Climate",cluster:"Relates to narcissistic / entitled traits",
+  desc:{parent:"How the coach treats players' dignity — criticism, humiliation, and emotional tone, on the field and in how your child comes home.",
+        player:"How your coach treats you and your teammates day to day — whether they build you up or put you down."},
+  items:{
+   parent:["The coach criticizes or mocks players in front of others.","The coach singles out certain players to blame when the team does poorly.","The coach gives the silent treatment to players who disappoint them.","My child comes home feeling put down or embarrassed by something the coach said.","The coach speaks to players in a way I would consider demeaning."],
+   player:["My coach puts me or my teammates down in front of others.","My coach blames certain players when things go wrong.","My coach ignores me or gives me the silent treatment when they're upset with me.","My coach says things that make me feel embarrassed or worthless.","My coach makes fun of players in a way that isn't just joking around."]}},
+ {id:"B",name:"Fairness & Favoritism",cluster:"Relates to callous / manipulative (antisocial) traits",
+  desc:{parent:"Whether players are treated fairly, or based on favoritism and talent.",
+        player:"Whether your coach is fair, or plays favorites."},
+  items:{
+   parent:["The coach treats a few favorite players far better than everyone else.","Playing time or opportunities seem based on favoritism rather than effort.","Players are treated very differently depending on how talented the coach thinks they are.","The coach encourages players to compete against or undermine each other."],
+   player:["My coach clearly has favorites and treats them better.","Playing time depends on being liked by the coach, not on effort or skill.","My coach treats players differently depending on how good they think they are.","My coach turns players against each other."]}},
+ {id:"C",name:"Anger & Intimidation",cluster:"Relates to explosive / aggressive traits",
+  desc:{parent:"The coach's temper and use of fear or threats to control players.",
+        player:"Your coach's temper, and whether you feel afraid of their reactions."},
+  items:{
+   parent:["The coach yells or loses their temper at players during practices or games.","The coach uses threats — benching, punishment, humiliation — to control players.","I have seen the coach throw equipment, slam things, or act aggressively.","Players seem afraid of how the coach will react to mistakes.","The coach argues aggressively with officials, other parents, or staff."],
+   player:["My coach yells at players or loses their temper.","My coach threatens us — with benching, punishment, or embarrassment — to get us to do things.","I've seen my coach throw things or get physically aggressive when angry.","I feel scared of how my coach will react if I make a mistake."]}},
+ {id:"D",name:"Volatility & Control",cluster:"Relates to emotionally volatile / controlling traits",
+  desc:{parent:"Unpredictable moods, conditional warmth, and control that reaches beyond the sport.",
+        player:"Whether your coach's moods are unpredictable and whether their approval feels conditional."},
+  items:{
+   parent:["The coach's mood is unpredictable from one session to the next.","The coach gives warmth and approval only when players perform well.","The coach pressures players in ways that feel excessive for their age.","The coach tries to control parts of players' lives beyond the sport.","My child seems anxious or on-edge around the coach."],
+   player:["I never know what mood my coach will be in.","My coach is only nice to me when I'm playing well.","My coach pushes me harder than feels okay, even when I'm hurt or exhausted.","My coach tries to control things in my life outside of the sport.","I feel anxious or tense around my coach."]}},
+ {id:"E",name:"Boundaries & Safeguarding",safeguard:true,
+  desc:{parent:"Boundary and safeguarding concerns. These are patterns to notice, not proof of wrongdoing — but any one of them is worth paying attention to.",
+        player:"These questions are about boundaries. There are no wrong answers, and anything that makes you uncomfortable is worth telling a trusted adult."},
+  items:{
+   parent:[["The coach contacts my child privately (texts, DMs, calls) without including parents.",true],["The coach spends one-on-one time alone with a player when it isn't necessary.",true],["The coach asks players to keep secrets from their parents.",true],["The coach gives gifts or special favors to one particular child.",false],["The coach does not respect players' physical boundaries or personal space.",true],["The coach acts as though team rules or safeguarding policies don't apply to them.",false],["My child has become withdrawn, secretive, or reluctant to attend without a clear reason.",false]],
+   player:[["My coach texts, DMs, or messages me privately without my parents knowing.",true],["My coach wants to spend time alone with me when there's no real reason to.",true],["My coach has asked me to keep things secret from my parents or others.",true],["My coach gives me or another player special gifts or treatment.",false],["My coach touches players or ignores personal space in ways that make me uncomfortable.",true],["My coach acts like the rules don't apply to them.",false],["Something about how my coach acts makes me uncomfortable, even if it's hard to explain.",true]]}}
+];
+const STRENGTHS={id:"S",name:"Strengths",reverse:true,
+  desc:{parent:"A few positive behaviors — so a good coach is recognized and the review stays balanced.",
+        player:"A few good things — it's just as important to notice what your coach does well."},
+  items:{
+   parent:["The coach treats players with respect and encouragement.","My child enjoys practice and speaks positively about the coach.","The coach communicates openly with parents and welcomes questions.","The coach keeps interactions appropriate and transparent."],
+   player:["My coach treats me with respect.","I feel safe and supported at practice.","My coach keeps things appropriate, and I could talk to them or another adult if I needed to."]}};
+
+/* ---------- personality-pattern education (per domain A–D) ---------- */
+const PROFILES={
+ A:{label:"Grandiose / self-centered pattern", clinical:"traits associated with narcissistic personality",
+   look:"A coach who needs to be admired and at the center of things. They take credit for wins, struggle to accept being questioned, keep favorites who flatter them, and may belittle or humiliate players who threaten their image. Empathy for how a child feels tends to come second to the coach's own standing.",
+   impact:"Children can learn their worth depends on pleasing the coach. Public criticism and shifting approval chip away at confidence, and kids may blame themselves for an adult's need to look superior.",
+   parent:["Don't expect self-reflection or a genuine apology — plan around the behavior, not a change of heart.","Keep your child's sense of worth anchored outside this coach: family, friends, other activities.","Document specific incidents with dates rather than general impressions.","Raise concerns factually and through official club channels; criticism is often taken as a personal attack and can escalate."],
+   player:["Their put-downs are about their ego, not your value — you don't have to earn a cruel adult's approval.","Talk to a parent or trusted adult about how it makes you feel; you're not overreacting.","Your worth as a person and a player isn't decided by this coach."]},
+ B:{label:"Callous / manipulative pattern", clinical:"callous or antisocial traits",
+   look:"A coach who treats people as tools for winning. They may play favorites to control the group, turn players against each other, bend or break rules when it suits them, and show little real remorse — while being charming to whoever matters to their reputation.",
+   impact:"Loyalty becomes transactional. Scapegoated kids absorb blame, favorites feel unstable, and the whole group learns that trust and fairness are negotiable.",
+   parent:["Don't try to win the coach over personally — rely on documentation and written policy, not their goodwill.","Watch for triangulation: a coach playing parents, players, or staff against one another.","Keep concerns in official, written channels; manipulation thrives on things being informal and unrecorded."],
+   player:["Unfairness here is not your fault, and you don't have to compete for a manipulative adult's approval.","Stick with your teammates — don't let a coach turn you against each other.","Tell a trusted adult what you're seeing; it helps to have it written down."]},
+ C:{label:"Explosive / aggressive pattern", clinical:"anger-dysregulation (intermittent-explosive) traits",
+   look:"A coach whose temper is the thing everyone manages around. Sudden yelling, throwing or slamming things, threats, and intimidation create a climate where players are afraid of making mistakes.",
+   impact:"Living under an unpredictable temper is chronically stressful for children. Fear suppresses learning and enjoyment, normalizes aggression, and — when it turns physical — becomes a safety issue.",
+   parent:["Intimidating or frightening minors is a conduct and safety issue, not 'passion' — don't minimize it.","Never confront an aggressive person alone or in the heat of the moment; document and report through the club.","If anything is physical or threatening, treat it as a safety matter and escalate right away."],
+   player:["A coach who scares, threatens, or physically intimidates you is not okay — and it is not 'toughening you up.'","If you ever feel unsafe, remove yourself and tell a parent or trusted adult right away.","None of this is your fault."]},
+ D:{label:"Unpredictable / controlling pattern", clinical:"emotional-dysregulation (borderline-spectrum) traits",
+   look:"A coach whose moods swing and whose approval is conditional. Players can go from favorite to frozen-out quickly, warmth arrives only with good performance, reactions to perceived disloyalty are intense, and the coach may try to control parts of a player's life beyond the sport.",
+   impact:"Kids end up walking on eggshells, anxious about which version of the coach will show up. Conditional approval and over-control can blur healthy boundaries and tie self-worth to the coach's mood.",
+   parent:["Your consistency matters — be the steady, predictable adult in your child's corner.","Set and hold clear limits on the coach's contact and control over your child's life outside the sport.","Don't get pulled into the coach's emotional swings; keep your responses calm, factual, and documented."],
+   player:["The ups and downs aren't caused by you, and you don't owe any coach control over your life outside the sport.","Keep other supportive people close so this one relationship isn't your whole world.","If it feels like too much, talk to a parent or trusted adult."]}};
+
+function helpText(r){
+  return r==='parent'
+    ? "If these patterns are frequent, severe, or your child is distressed, you don't need proof to act. Contact your club's safeguarding or SafeSport contact, and call the <b>U.S. Center for SafeSport Helpline at 833-587-7233</b>. <b>Childhelp (1-800-422-4453)</b> offers 24/7 guidance. For a child in immediate danger, call <b>911</b>."
+    : "If your coach's behavior is scaring you or making you dread going, please tell a parent or another trusted adult — a teacher, counselor, or family member. You can also reach the <b>SafeSport Helpline at 833-587-7233</b> or <b>Childhelp at 1-800-422-4453</b>, any time, day or night. If you're ever in immediate danger, call <b>911</b>. You deserve to feel safe.";
+}
+function profileCard(id, r, severe){
+  const p=PROFILES[id];
+  const tips=r==='parent'?p.parent:p.player;
+  const head=r==='parent'?'If you\'re the parent':'If you\'re the player';
+  return `<div class="profcard${severe?' sev':''}">
+    <h4>${p.label}${severe?'<span class="sevtag">Elevated</span>':''}</h4>
+    <div class="cl">Behavior that can reflect ${p.clinical}</div>
+    <p><b>What it can look like.</b> ${p.look}</p>
+    <p><b>Why it affects young athletes.</b> ${p.impact}</p>
+    <div class="tiphead">${head} — how to respond</div>
+    <ul class="tips">${tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+  </div>`;
+}
+
+/* ---------- routing ---------- */
+function go(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-links a[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===name));
+  document.getElementById('navlinks').classList.remove('open');
+  window.scrollTo(0,0);
+}
+
+/* ---------- build + run a review ---------- */
+let role=null, itemMap=[], TOTAL=0, cur=0;
+const STEPS=()=>document.querySelectorAll('#form .step');
+
+function start(r){
+  role=r; itemMap=[]; cur=0;
+  const intro=document.getElementById('introStep');
+  const who = r==='parent'?'Parent / Guardian Review':'Player Review (age 13–17)';
+  intro.innerHTML=`
+    <div class="scale-head"><div class="lab">YCBA Observer</div><h2>${who}</h2></div>
+    <div style="max-width:820px;margin-top:18px">
+      <p style="font-size:16px;color:var(--ink2)">${r==='parent'
+        ?"Think about this coach over the current season. For each behavior, choose how often you have seen or experienced it. Rate only what you have actually observed — it's fine that you won't see everything."
+        :"Think about your coach this season. For each one, choose how often it happens. Be honest — there are no right answers, and no one on your team will see your answers."}</p>
+      <ul class="instr-list">
+        <li>Answer by <b>how often</b>, from Never to Almost always.</li>
+        <li>Rate the coach's <b>typical</b> behavior across the season, not one unusual day.</li>
+        <li>Your answers are scored on this device only — nothing is sent or saved.</li>
+      </ul>
+      <div class="notice" style="margin-top:18px">${r==='player'
+        ? "If any question brings up something that worries you, you can talk to a parent, another trusted adult, or the SafeSport Helpline at 833-587-7233."
+        : "This is a prototype to surface concerns for review — not a verdict about any coach."}</div>
+      <div class="fieldcard" style="margin-top:22px">
+        <h4>Optional details</h4>
+        <label>Coach / team (optional)</label><input type="text" id="fTeam" placeholder="e.g., U15 girls — Coach R.">
+        <label>Your relationship${r==='parent'?' to the player':''} (optional)</label><input type="text" id="fRel" placeholder="${r==='parent'?'e.g., parent':'e.g., player, midfielder'}">
+        <button type="button" class="btn btn-primary" style="width:100%;margin-top:18px" onclick="next()">Start section 1 →</button>
+      </div>
+    </div>`;
+
+  // build domain + strengths steps
+  const host=document.getElementById('domainSteps'); host.innerHTML='';
+  const blocks=[...DOMAINS, STRENGTHS];
+  let qn=0;
+  blocks.forEach((b,bi)=>{
+    const step=document.createElement('div'); step.className='step'; step.dataset.step=String(bi+1);
+    const isSafe=b.safeguard, rev=b.reverse;
+    let h=`<div class="scale-head"><div class="lab">Section ${bi+1} of ${blocks.length}${isSafe?' · Safeguarding':rev?' · Strengths':''}</div><h2>${b.name}</h2>${b.cluster?`<div class="rel">${b.cluster}</div>`:''}</div>
+      <div class="scale-desc">${b.desc[r]}</div>`;
+    if(isSafe) h+=`<div class="notice flag" style="margin-bottom:18px">Items marked <b>FLAG</b> are reviewed on their own: seeing one more than rarely raises a safeguarding note, even if everything else looks fine.</div>`;
+    h+=`<div class="matrix"><div class="anchrow"><div class="sp">How often</div>${ANCHORS.map((a,i)=>`<div class="a">${a.replace(' ','<br>')}</div>`).join('')}</div>`;
+    b.items[r].forEach(raw=>{
+      const text=Array.isArray(raw)?raw[0]:raw; const crit=Array.isArray(raw)?raw[1]:false;
+      qn++; const id=qn; itemMap.push({id,block:b.id,reverse:!!rev,crit:!!crit,text});
+      h+=`<div class="item" id="it${id}"><div class="q"><span class="n">${id}.</span>${text}${crit?'<span class="crit">FLAG</span>':''}</div>${
+        [1,2,3,4,5].map(v=>`<div class="c"><input type="radio" name="q${id}" value="${v}" aria-label="${ANCHORS[v-1]}"></div>`).join('')}</div>`;
+    });
+    h+=`</div><div class="wiz-nav"><button type="button" class="btn btn-outline" onclick="prev()">← Back</button>
+      <button type="button" class="btn btn-primary" onclick="next()">${bi===blocks.length-1?'See results →':'Next section →'}</button></div>
+      <div class="wiz-warn" id="warn${bi+1}"></div>`;
+    step.innerHTML=h; host.appendChild(step);
+  });
+  TOTAL=qn;
+  go('assess'); cur=0; showStep();
+}
+
+const NBLOCKS=()=>DOMAINS.length+1;
+function labels(){return ['Intro',...DOMAINS.map(d=>d.id),'S'];}
+function buildDots(){
+  const host=document.getElementById('dots'); host.innerHTML='';
+  labels().forEach((lb,i)=>{const d=document.createElement('div');d.className='d'+(i===cur?' cur':'')+(i<cur?' done':'');
+    d.innerHTML=`<i></i><span class="lb">${i===0?'Intro':(lb==='S'?'Strengths':'Sec '+i)}</span>`;host.appendChild(d);});
+}
+function answered(){let n=0;for(let i=1;i<=TOTAL;i++) if(document.querySelector(`input[name="q${i}"]:checked`)) n++;return n;}
+function showStep(){
+  STEPS().forEach(s=>s.classList.toggle('active',+s.dataset.step===cur));
+  document.getElementById('reportStep').classList.remove('active');
+  const blocks=[...DOMAINS,STRENGTHS];
+  if(cur===0){document.getElementById('stepTitle').textContent='Before you begin';document.getElementById('stepCount').textContent='Introduction';}
+  else{document.getElementById('stepTitle').textContent=blocks[cur-1].name;document.getElementById('stepCount').textContent=`Section ${cur} of ${blocks.length}`;}
+  document.getElementById('trackFill').style.width=(cur===0?0:answered()/TOTAL*100)+'%';
+  buildDots(); window.scrollTo(0,0);
+}
+function blockComplete(stepNo){
+  if(stepNo===0) return true;
+  const b=[...DOMAINS,STRENGTHS][stepNo-1];
+  return itemMap.filter(m=>m.block===b.id).every(m=>document.querySelector(`input[name="q${m.id}"]:checked`));
+}
+function next(){
+  if(cur>0 && !blockComplete(cur)){document.getElementById('warn'+cur).textContent='Please answer every item in this section before continuing.';return;}
+  if(cur<NBLOCKS()){cur++;showStep();} else generate();
+}
+function prev(){ if(cur>0){cur--;showStep();} }
+document.getElementById('form').addEventListener('change',e=>{
+  const it=e.target.closest('.item'); if(it) it.classList.add('answered');
+  const w=document.getElementById('warn'+cur); if(w) w.textContent='';
+  document.getElementById('trackFill').style.width=answered()/TOTAL*100+'%';
+});
+
+/* ---------- scoring ---------- */
+function bandFor(m){if(m<2.0)return{k:'low',name:'Low',color:'var(--low)',bg:'var(--lowbg)'};if(m<3.0)return{k:'mod',name:'Moderate',color:'var(--mod)',bg:'var(--modbg)'};return{k:'high',name:'Elevated',color:'var(--high)',bg:'var(--highbg)'};}
+const val=id=>{const e=document.querySelector(`input[name="q${id}"]:checked`);return e?+e.value:0;};
+const barPct=m=>((m-1)/4*100).toFixed(0);
+const pill=b=>`<span class="pill" style="color:${b.color};background:${b.bg||'transparent'};border:1px solid ${b.color}">${b.name}</span>`;
+const DNAME={A:"Respect & Emotional Climate",B:"Fairness & Favoritism",C:"Anger & Intimidation",D:"Volatility & Control",E:"Boundaries & Safeguarding"};
+const DINTERP={
+ A:{low:"describes a respectful emotional climate.",mod:"describes some put-downs or cold treatment worth watching.",high:"describes frequent belittling, humiliation, or rejection of players."},
+ B:{low:"describes fair, even-handed treatment.",mod:"notes some favoritism or unequal treatment.",high:"describes strong favoritism and players treated very unequally."},
+ C:{low:"reports little anger or intimidation.",mod:"reports a temper that surfaces at times.",high:"reports frequent yelling, threats, or aggression, and players who seem afraid."},
+ D:{low:"describes steady moods and unconditional support.",mod:"notes some mood swings or conditional warmth.",high:"describes unpredictable moods, conditional approval, and controlling behavior."},
+ E:{low:"reports no notable boundary concerns.",mod:"notes some boundary behaviors worth attention.",high:"reports multiple boundary or safeguarding concerns."}};
+
+function generate(){
+  if(answered()<TOTAL){document.getElementById('warn'+cur).textContent='Please answer every item first.';return;}
+  const order={low:0,mod:1,high:2}; let worst={k:'low',color:'var(--low)',bg:'var(--lowbg)'};
+  const results=[];
+  DOMAINS.forEach(d=>{
+    const ids=itemMap.filter(m=>m.block===d.id);
+    const vs=ids.map(m=>val(m.id)); const mean=vs.reduce((a,b)=>a+b,0)/vs.length; const band=bandFor(mean);
+    if(order[band.k]>order[worst.k]) worst=band;
+    results.push({d,mean,band});
+  });
+  // strengths (reverse: low endorsement of good behavior = concern-context)
+  const sIds=itemMap.filter(m=>m.block==='S'); const sMean=sIds.map(m=>val(m.id)).reduce((a,b)=>a+b,0)/sIds.length;
+  const sPct=barPct(sMean);
+  // safeguarding critical flags
+  const critHits=itemMap.filter(m=>m.crit && val(m.id)>=3);
+  const flagged=critHits.length>0;
+
+  const team=(document.getElementById('fTeam')||{}).value||'—';
+  const rel=(document.getElementById('fRel')||{}).value||(role==='parent'?'Parent':'Player');
+  const date=new Date().toLocaleDateString();
+
+  let tbl=`<table class="rep"><thead><tr><th>Behavioral area</th><th>How often (avg)</th><th style="width:64px">Mean</th><th style="width:110px">Band</th></tr></thead><tbody>`;
+  results.forEach(r=>{tbl+=`<tr><td><b style="font-family:var(--serif);color:var(--navy)">${r.d.id} · ${DNAME[r.d.id]}</b></td><td><div class="meter"><i style="width:${barPct(r.mean)}%;background:${r.band.color}"></i></div></td><td class="scoreN">${r.mean.toFixed(2)}</td><td>${pill(r.band)}</td></tr>`;});
+  tbl+=`<tr><td><b style="font-family:var(--serif);color:var(--sage-d)">S · Strengths (positive)</b></td><td><div class="meter"><i style="width:${sPct}%;background:var(--sage)"></i></div></td><td class="scoreN">${sMean.toFixed(2)}</td><td><span class="pill" style="color:var(--sage-d)">${sMean>=3.5?'Strong':sMean>=2.5?'Mixed':'Low'}</span></td></tr>`;
+  tbl+=`</tbody></table>`;
+
+  const worstName={low:'No elevated areas',mod:'Moderate — worth a conversation',high:'Elevated — recommend review'}[worst.k];
+  const worstTxt={low:'No behavioral area reached the elevated range in this single review. That is reassuring, though one person\'s view is only part of the picture.',
+    mod:'One or more areas fell in the moderate range. A supportive conversation and comparing notes with others is a sensible next step — not any action against the coach.',
+    high:'One or more areas reached the elevated range. This is worth raising with a club safeguarding lead or SafeSport, alongside other observations and context.'}[worst.k];
+
+  let narr='';
+  results.forEach(r=>{narr+=`<p><b>${r.d.id} — ${DNAME[r.d.id]} (${r.band.name}).</b> This review ${DINTERP[r.d.id][r.band.k]}</p>`;});
+  if(sMean<2.5) narr+=`<p><b>Strengths (Low).</b> Few positive behaviors were endorsed, which adds weight to the concerns above.</p>`;
+
+  // personality-pattern education: domains A–D at moderate/elevated, worst first
+  const patt=results.filter(r=>PROFILES[r.d.id] && (r.band.k==='mod'||r.band.k==='high'))
+    .sort((a,b)=>b.mean-a.mean);
+  const anyHigh=patt.some(r=>r.band.k==='high');
+  let pattBlock;
+  if(patt.length){
+    pattBlock=`<div class="interp"><h3>What this pattern may reflect</h3>
+      <p style="font-size:13.5px;background:var(--wash);border-left:3px solid var(--muted);padding:10px 14px;border-radius:0 8px 8px 0">
+      <b>This is not a diagnosis.</b> You can describe what a coach does, but only a qualified professional can diagnose a personality disorder — and most people with these traits are never abusive. The point below is to help you recognize a pattern and respond in a way that protects the young athlete, not to label the coach.</p>
+      ${patt.map(r=>profileCard(r.d.id, role, r.band.k==='high')).join('')}</div>`;
+  } else {
+    pattBlock=`<div class="interp"><h3>What this pattern may reflect</h3>
+      <p>No behavioral area rose to a level that points to a concerning personality pattern in this single review. You can read about the patterns these tools look for on the <a onclick="go('learn')">Understanding behavior</a> page.</p></div>`;
+  }
+  const helpBlock=(anyHigh||flagged)
+    ? `<div class="helpbox"><h4>Getting help</h4><div>${helpText(role)}</div></div>`
+    : '';
+
+  let flagBox='';
+  if(flagged){
+    flagBox=`<div class="notice flag" style="margin:22px 0"><b>Safeguarding flag raised.</b> One or more boundary items were reported as happening more than rarely:
+      <ul style="margin:8px 0 2px 18px;padding:0">${critHits.map(m=>`<li style="margin:4px 0">${m.text} <span style="color:var(--flag);font-weight:600">(${ANCHORS[val(m.id)-1]})</span></li>`).join('')}</ul>
+      Regardless of the averages above, please talk with a club safeguarding lead or the U.S. Center for SafeSport Helpline (833-587-7233). This is not an accusation — it is the responsible next step when boundary behaviors appear.</div>`;
+  }
+
+  const rep=document.getElementById('reportStep');
+  rep.innerHTML=`
+    <div class="rep-hero"><div class="inner"><h2>YCBA Observer — ${role==='parent'?'Parent':'Player'} Report</h2>
+      <div class="sub">${rel} &nbsp;·&nbsp; ${team} &nbsp;·&nbsp; ${date} &nbsp;·&nbsp; Confidential prototype output</div></div></div>
+    <div class="summary"><div class="sig" style="background:${flagged?'var(--flagbg)':worst.bg}"><div class="dotL" style="background:${flagged?'var(--flag)':worst.color}"></div><div class="sg" style="color:${flagged?'var(--flag)':worst.color}">${flagged?'flag':worst.k}</div></div>
+      <div class="txt"><b>${flagged?'Safeguarding flag — please read below':worstName}</b><p>${flagged?'A boundary item was reported more than rarely. See the flagged note below; it takes priority over the averages.':worstTxt}</p></div></div>
+    ${flagBox}
+    ${tbl}
+    <div class="interp"><h3>Area-by-area</h3>${narr}</div>
+    ${pattBlock}
+    ${helpBlock}
+    <div class="interp"><h3>What this does and doesn't mean</h3>
+      <p>This is one person's observations, scored by frequency. It is designed to <i>surface patterns and route them to a trained adult</i> — not to judge a coach. Areas are banded Low (&lt;2.0), Moderate (2.0–2.9), and Elevated (&ge;3.0); safeguarding items also flag individually.</p>
+      <p>No single answer proves anything. The strongest use of this tool is many parents' and players' reviews read together, compared with direct observation and context, by someone trained to handle it.</p>
+      <p><b>Concerned now?</b> U.S. Center for SafeSport Helpline — 833-587-7233 · Childhelp — 1-800-422-4453 · or your club's safeguarding contact.</p></div>
+    <div class="wiz-nav" style="margin-top:28px"><button type="button" class="btn btn-outline" onclick="cur=${NBLOCKS()};showStep();">← Back</button>
+      <button type="button" class="btn btn-dark" onclick="go('home')">Finish</button></div>`;
+  STEPS().forEach(s=>s.classList.remove('active'));
+  rep.classList.add('active');
+  document.getElementById('stepTitle').textContent='Results';document.getElementById('stepCount').textContent='Report';
+  document.getElementById('trackFill').style.width='100%';
+  cur=NBLOCKS()+1; buildDots(); window.scrollTo(0,0);
+}
+
+/* populate the Understanding-behavior page */
+(function(){
+  const host=document.getElementById('learnCards'); if(!host) return;
+  host.innerHTML=['A','B','C','D'].map(id=>{
+    const p=PROFILES[id];
+    return `<div class="profcard">
+      <h4>${p.label}</h4>
+      <div class="cl">Behavior that can reflect ${p.clinical}</div>
+      <p><b>What it can look like.</b> ${p.look}</p>
+      <p><b>Why it affects young athletes.</b> ${p.impact}</p>
+      <div class="tiphead">If you're the parent</div>
+      <ul class="tips">${p.parent.map(t=>`<li>${t}</li>`).join('')}</ul>
+      <div class="tiphead">If you're the player</div>
+      <ul class="tips">${p.player.map(t=>`<li>${t}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+})();
+
+go('home');
+</script>
+</body>
+</html>
