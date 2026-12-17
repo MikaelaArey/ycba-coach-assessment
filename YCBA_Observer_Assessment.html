@@ -182,7 +182,8 @@
       <a data-nav="how" onclick="go('how')">How it works</a>
       <a data-nav="learn" onclick="go('learn')">Understanding behavior</a>
       <a data-nav="safe" onclick="go('safe')">Safeguarding</a>
-      <a href="index.html">Coach Self-Assessment</a>
+      <a href="YCBA_Assessment_Mockup.html">Coach Self-Assessment</a>
+      <a href="index.html">All Assessments</a>
       <a class="nav-cta" onclick="go('choose')">Start a review</a>
     </div>
   </div>
@@ -624,7 +625,8 @@ function generate(){
   }).join('');
 })();
 
-go('home');
+var _hash=(location.hash||'').replace('#','').toLowerCase();
+if(_hash==='parent'||_hash==='player'){ start(_hash); } else { go('home'); }
 </script>
 </body>
 </html>
